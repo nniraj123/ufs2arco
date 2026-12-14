@@ -2,6 +2,7 @@ import logging
 
 import xarray as xr
 
+from ufs2arco.transforms.geopotential_height import geopotential_height
 from ufs2arco.transforms.horizontal_regrid import horizontal_regrid
 from ufs2arco.transforms.layers_to_pressure import layers_to_pressure
 from ufs2arco.transforms.mappings import get_available_mappings, apply_mappings
@@ -28,6 +29,7 @@ class Transformer:
             "ocean_density",
             "mixed_layer_depth",
             "ocean_heat_content",
+            "geopotential_height",
             "layers_to_pressure",
             "fv_vertical_regrid",
             "fv_vertical_regrid_ocean",
@@ -147,6 +149,11 @@ class Transformer:
 
         if "rotate_vectors" in self.names:
             xds = rotate_vectors(xds, **self.options["rotate_vectors"])
+
+        # Native-layer geopotential height, so layers_to_pressure can
+        # interpolate it like any other native-layer variable.
+        if "geopotential_height" in self.names:
+            xds = geopotential_height(xds, **self.options["geopotential_height"])
 
         if "layers_to_pressure" in self.names:
             xds = layers_to_pressure(xds, **self.options["layers_to_pressure"])
